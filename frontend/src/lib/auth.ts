@@ -33,14 +33,12 @@ export const currentUserQuery = queryOptions({
   staleTime: 60_000,
 });
 
-/** Traduce los códigos de error de Better Auth a mensajes en español. */
-const AUTH_ERRORS: Record<string, string> = {
-  INVALID_EMAIL_OR_PASSWORD: "Email o contraseña incorrectos",
-  USER_ALREADY_EXISTS: "Ya existe una cuenta con ese email",
-  USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL: "Ya existe una cuenta con ese email",
-  PASSWORD_TOO_SHORT: "La contraseña debe tener al menos 8 caracteres",
-  INVALID_EMAIL: "El email no es válido",
-};
+/**
+ * Mensaje legible de un error de login/registro.
+ * El backend ya entrega los errores de autenticación en el formato común
+ * { error: { code, message } } y en español; aquí solo se extrae el mensaje.
+ */
+type AuthError = { message?: string; error?: { message?: string } } | null;
 
-export const authErrorMessage = (error: { code?: string; message?: string } | null) =>
-  (error?.code && AUTH_ERRORS[error.code]) || error?.message || "No se pudo completar la operación";
+export const authErrorMessage = (error: AuthError) =>
+  error?.error?.message ?? error?.message ?? "No se pudo completar la operación";
