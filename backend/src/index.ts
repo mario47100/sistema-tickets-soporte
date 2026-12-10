@@ -1,14 +1,7 @@
-import { Hono } from "hono";
-import { logger } from "hono/logger";
+import { app } from "./app";
 import { env } from "./env";
 
-const app = new Hono();
-
-app.use("*", logger());
-
-// Endpoint simple para verificar que el servidor está vivo
-app.get("/health", (c) => c.json({ status: "ok" }));
-
+// Punto de entrada: Bun levanta el servidor HTTP con la app de Hono
 export default {
   port: env.PORT,
   fetch: app.fetch,

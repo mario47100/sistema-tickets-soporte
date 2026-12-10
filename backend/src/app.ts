@@ -1,0 +1,41 @@
+import { Hono } from "hono";
+import { cors } from "hono/cors";
+import { logger } from "hono/logger";
+import { env } from "./env";
+import { auth } from "./lib/auth";
+import { sessionMiddleware } from "./middleware/auth";
+import { errorHandler, notFoundHandler } from "./middleware/error-handler";
+import { meRoutes } from "./routes/me";
+import type { AppEnv } from "./types";
+
+/**
+ * Construcción de la app de Hono (sin levantar el servidor).
+ * Separarla de index.ts permite usarla directamente en los tests.
+ */
+export const app = new Hono<AppEnv>();
+
+app.use("*", logger());
+
+// CORS: solo el frontend puede llamar al API, enviando cookies (credentials)
+app.use(
+  "/api/*",
+  cors({
+    origin: env.FRONTEND_URL,
+    credentials: true,
+    allowMethods: ["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
+    allowHeaders: ["Content-Type"],
+  }),
+);
+
+app.get("/health", (c) => c.json({ status: "ok" }));
+
+// Better Auth maneja todas sus rutas: /api/auth/sign-up/email, /sign-in/email, /sign-out, /get-session...
+app.on(["GET", "POST"], "/api/auth/*", (c) => auth.handler(c.req.raw));
+
+// A partir de aquí, toda ruta /api conoce al usuario actual (o null)
+app.use("/api/*", sessionMiddleware);
+
+app.route("/api/me", meRoutes);
+
+app.onError(errorHandler);
+app.notFound(notFoundHandler);
