@@ -1,3 +1,10 @@
+# Levantar TODO (base de datos + backend + frontend):
+#   docker compose up --build
+#   → abrir http://localhost:8080
+#
+# Solo la base de datos (para desarrollar con `bun run dev`):
+#   docker compose up -d db
+
 services:
   db:
     image: postgres:16-alpine
@@ -16,6 +23,31 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+
+  backend:
+    build: ./backend
+    container_name: tickets-backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy # espera a que PostgreSQL acepte conexiones
+    environment:
+      DATABASE_URL: postgres://tickets:tickets@db:5432/tickets_db
+      PORT: 3000
+      # Para producción real, definir BETTER_AUTH_SECRET en un archivo .env junto a este compose
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:-secreto-de-demo-para-docker-compose-cambiar}
+      # La app se usa a través de nginx (puerto 8080): esa es la URL pública
+      BETTER_AUTH_URL: http://localhost:8080
+      FRONTEND_URL: http://localhost:8080
+
+  frontend:
+    build: ./frontend
+    container_name: tickets-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "8080:80"
 
 volumes:
   pgdata:
