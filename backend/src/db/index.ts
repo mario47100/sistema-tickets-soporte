@@ -8,7 +8,8 @@ import * as schema from "./schema";
  * `postgres` maneja un pool de conexiones; Drizzle construye las queries
  * tipadas encima de él. Pasar `schema` habilita db.query.* con relaciones.
  */
-export const client = postgres(env.DATABASE_URL, { max: 10 });
+// onnotice: silencia los avisos informativos de PostgreSQL (por ejemplo, "truncate cascades")
+export const client = postgres(env.DATABASE_URL, { max: 10, onnotice: () => {} });
 export const db = drizzle(client, { schema });
 
 export type Database = typeof db;

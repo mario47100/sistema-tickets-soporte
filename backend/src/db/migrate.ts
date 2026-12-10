@@ -8,7 +8,7 @@ import { env } from "../env";
  * Drizzle guarda cuáles ya se aplicaron en la tabla drizzle.__drizzle_migrations,
  * así que se puede correr varias veces sin duplicar cambios.
  */
-const client = postgres(env.DATABASE_URL, { max: 1 });
+const client = postgres(env.DATABASE_URL, { max: 1, onnotice: () => {} });
 
 try {
   await migrate(drizzle(client), { migrationsFolder: "./drizzle" });
