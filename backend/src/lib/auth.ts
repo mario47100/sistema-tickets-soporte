@@ -19,6 +19,8 @@ export const auth = betterAuth({
   baseURL: env.BETTER_AUTH_URL,
   secret: env.BETTER_AUTH_SECRET,
   trustedOrigins: [env.FRONTEND_URL],
+  // Sin logs de Better Auth durante los tests (por ejemplo, "User not found" en un login fallido)
+  logger: { disabled: process.env.NODE_ENV === "test" },
 
   database: drizzleAdapter(db, {
     provider: "pg",

@@ -4,7 +4,7 @@ import { logger } from "hono/logger";
 import { env } from "./env";
 import { auth } from "./lib/auth";
 import { sessionMiddleware } from "./middleware/auth";
-import { errorHandler, notFoundHandler } from "./middleware/error-handler";
+import { errorHandler, normalizeAuthError, notFoundHandler } from "./middleware/error-handler";
 import { dashboardRoutes } from "./routes/dashboard";
 import { meRoutes } from "./routes/me";
 import { ticketRoutes } from "./routes/tickets";
@@ -34,7 +34,8 @@ app.use(
 app.get("/health", (c) => c.json({ status: "ok" }));
 
 // Better Auth maneja todas sus rutas: /api/auth/sign-up/email, /sign-in/email, /sign-out, /get-session...
-app.on(["GET", "POST"], "/api/auth/*", (c) => auth.handler(c.req.raw));
+// Sus errores se convierten al formato común del API (y al español).
+app.on(["GET", "POST"], "/api/auth/*", async (c) => normalizeAuthError(await auth.handler(c.req.raw)));
 
 // A partir de aquí, toda ruta /api conoce al usuario actual (o null)
 app.use("/api/*", sessionMiddleware);

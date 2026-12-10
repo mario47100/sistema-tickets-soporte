@@ -34,5 +34,38 @@ export const errorHandler: ErrorHandler = (err, c) => {
   return c.json({ error: { code: "INTERNAL_ERROR", message: "Error interno del servidor" } }, 500);
 };
 
+/** Mensajes en español para los códigos de error de Better Auth. */
+const AUTH_ERROR_MESSAGES: Record<string, string> = {
+  INVALID_EMAIL_OR_PASSWORD: "Email o contraseña incorrectos",
+  USER_ALREADY_EXISTS: "Ya existe una cuenta con ese email",
+  USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL: "Ya existe una cuenta con ese email",
+  PASSWORD_TOO_SHORT: "La contraseña debe tener al menos 8 caracteres",
+  PASSWORD_TOO_LONG: "La contraseña es demasiado larga",
+  INVALID_EMAIL: "El email no es válido",
+  VALIDATION_ERROR: "Datos inválidos",
+};
+
+/**
+ * Better Auth responde sus errores como { code, message } (en inglés).
+ * Esta función los convierte al formato del resto del API —
+ * { error: { code, message } } — y traduce el mensaje, para que
+ * TODOS los errores del API tengan la misma forma.
+ */
+export async function normalizeAuthError(response: Response): Promise<Response> {
+  const isJson = response.headers.get("content-type")?.includes("application/json");
+  if (response.ok || !isJson) return response;
+
+  const body = (await response.clone().json().catch(() => null)) as { code?: string; message?: string } | null;
+  if (!body || typeof body.message !== "string") return response;
+
+  const code = body.code ?? "AUTH_ERROR";
+  const headers = new Headers(response.headers);
+  headers.delete("content-length"); // el cuerpo cambia de tamaño
+  return new Response(
+    JSON.stringify({ error: { code, message: AUTH_ERROR_MESSAGES[code] ?? body.message } }),
+    { status: response.status, headers },
+  );
+}
+
 export const notFoundHandler: NotFoundHandler = (c) =>
   c.json({ error: { code: "NOT_FOUND", message: `Ruta no encontrada: ${c.req.method} ${c.req.path}` } }, 404);
