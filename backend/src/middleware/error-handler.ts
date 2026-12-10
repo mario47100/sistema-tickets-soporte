@@ -16,8 +16,18 @@ export const errorHandler: ErrorHandler = (err, c) => {
     );
   }
 
+  // Errores que lanza Hono internamente (por ejemplo, un body que no es JSON válido)
   if (err instanceof HTTPException) {
-    return c.json({ error: { code: "HTTP_ERROR", message: err.message } }, err.status);
+    const isBadRequest = err.status === 400;
+    return c.json(
+      {
+        error: {
+          code: isBadRequest ? "BAD_REQUEST" : "HTTP_ERROR",
+          message: isBadRequest ? "El cuerpo de la petición no es un JSON válido" : err.message,
+        },
+      },
+      err.status,
+    );
   }
 
   console.error("Error no controlado:", err);
