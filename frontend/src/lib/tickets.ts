@@ -47,6 +47,7 @@ function toQueryString(filters: TicketFilters) {
 export const ticketKeys = {
   all: ["tickets"] as const,
   list: (filters: TicketFilters) => ["tickets", "list", filters] as const,
+  detail: (id: number) => ["tickets", "detail", id] as const,
 };
 
 export const ticketListQuery = (filters: TicketFilters) =>
@@ -57,3 +58,40 @@ export const ticketListQuery = (filters: TicketFilters) =>
     // Mientras carga la página siguiente, se sigue mostrando la anterior (sin parpadeo)
     placeholderData: keepPreviousData,
   });
+
+/* ───────────────────────── Detalle ───────────────────────── */
+
+export type TicketComment = { id: number; content: string; createdAt: string; author: PublicUser };
+
+export type StatusChange = {
+  id: number;
+  fromStatus: TicketStatus | null;
+  toStatus: TicketStatus;
+  changedAt: string;
+  changedByUser: PublicUser;
+};
+
+export type TicketDetail = TicketListItem & { comments: TicketComment[]; statusHistory: StatusChange[] };
+
+export const ticketDetailQuery = (id: number) =>
+  queryOptions({
+    queryKey: ticketKeys.detail(id),
+    queryFn: async () => (await http.get<{ data: TicketDetail }>(`/api/tickets/${id}`)).data,
+  });
+
+export const agentsQuery = queryOptions({
+  queryKey: ["agents"],
+  queryFn: async () => (await http.get<{ data: PublicUser[] }>("/api/users/agents")).data,
+  staleTime: 5 * 60_000,
+});
+
+/* ───────────────────────── Mutaciones ───────────────────────── */
+
+export const ticketApi = {
+  assign: (id: number, assigneeId: string) =>
+    http.patch<{ data: Ticket }>(`/api/tickets/${id}/assignee`, { assigneeId }),
+  changeStatus: (id: number, status: TicketStatus) =>
+    http.patch<{ data: Ticket }>(`/api/tickets/${id}/status`, { status }),
+  addComment: (id: number, content: string) =>
+    http.post<{ data: TicketComment }>(`/api/tickets/${id}/comments`, { content }),
+};
