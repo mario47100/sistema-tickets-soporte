@@ -62,8 +62,18 @@ export function Field({ label, error, children }: { label: string; error?: strin
   );
 }
 
-export const Card = ({ className, children }: { className?: string; children: ReactNode }) => (
-  <div className={cx("rounded-xl border border-slate-200 bg-white p-5 shadow-sm", className)}>{children}</div>
+export const Card = ({
+  className,
+  padded = true,
+  children,
+}: {
+  className?: string;
+  padded?: boolean;
+  children: ReactNode;
+}) => (
+  <div className={cx("rounded-xl border border-slate-200 bg-white shadow-sm", padded && "p-5", className)}>
+    {children}
+  </div>
 );
 
 export const Spinner = () => (
