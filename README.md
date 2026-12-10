@@ -57,7 +57,7 @@ con métricas clave.
 **Bonus implementados**
 
 - ✅ **Docker Compose:** base de datos + backend + frontend con un solo comando.
-- ✅ **Tests:** 20 tests en el backend (unitarios de reglas de negocio + integración de endpoints críticos y autenticación).
+- ✅ **Tests:** 22 tests en el backend (unitarios de reglas de negocio + integración de endpoints críticos y autenticación).
 - ✅ **CI:** GitHub Actions corre tipos, tests y build en cada push.
 - ✅ **Paginación** en backend y frontend.
 - ✅ **Búsqueda** por texto en título o descripción.
@@ -374,7 +374,8 @@ cd backend && bun test
 - **Integración** (`tests/tickets.api.test.ts`): crear ticket, asignar agente, cambiar estado (flujo completo,
   saltos inválidos, agente no asignado), validaciones y visibilidad. Las peticiones pasan por todas las capas
   hasta PostgreSQL.
-- **Autenticación** (`tests/auth.api.test.ts`): formato común de los errores de login y registro, y que
+- **Autenticación** (`tests/auth.api.test.ts`): formato común de los errores de login y registro, rechazo de
+  nombre vacío o contraseña en blanco, y que
   nadie pueda cambiarse el rol después de registrarse.
 - Usan la base **`tickets_test`**, separada: `tests/setup.ts` la crea, la migra, la vacía antes de cada
   test y **se niega a correr** si la base no termina en `_test`.
