@@ -57,7 +57,7 @@ con métricas clave.
 **Bonus implementados**
 
 - ✅ **Docker Compose:** base de datos + backend + frontend con un solo comando.
-- ✅ **Tests:** 17 tests en el backend (unitarios de reglas de negocio + integración de endpoints críticos).
+- ✅ **Tests:** 20 tests en el backend (unitarios de reglas de negocio + integración de endpoints críticos y autenticación).
 - ✅ **CI:** GitHub Actions corre tipos, tests y build en cada push.
 - ✅ **Paginación** en backend y frontend.
 - ✅ **Búsqueda** por texto en título o descripción.
@@ -287,7 +287,8 @@ erDiagram
 ## API
 
 Todas las rutas (salvo `/health` y `/api/auth/*`) requieren sesión. Las respuestas exitosas usan
-`{ data }` y los errores siempre usan el mismo formato:
+`{ data }` y **todos** los errores usan el mismo formato, incluidos los de autenticación (los de Better Auth
+se convierten a este formato y se traducen al español en `normalizeAuthError`):
 
 ```json
 { "error": { "code": "BAD_REQUEST", "message": "Datos inválidos",
@@ -373,6 +374,8 @@ cd backend && bun test
 - **Integración** (`tests/tickets.api.test.ts`): crear ticket, asignar agente, cambiar estado (flujo completo,
   saltos inválidos, agente no asignado), validaciones y visibilidad. Las peticiones pasan por todas las capas
   hasta PostgreSQL.
+- **Autenticación** (`tests/auth.api.test.ts`): formato común de los errores de login y registro, y que
+  nadie pueda cambiarse el rol después de registrarse.
 - Usan la base **`tickets_test`**, separada: `tests/setup.ts` la crea, la migra, la vacía antes de cada
   test y **se niega a correr** si la base no termina en `_test`.
 
