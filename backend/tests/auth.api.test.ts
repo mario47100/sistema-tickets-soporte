@@ -27,6 +27,20 @@ describe("errores de autenticación", () => {
     expect(res.body.error.message).toBe("Ya existe una cuenta con ese email");
   });
 
+  test("rechaza nombre vacío y contraseña de solo espacios en el registro (400)", async () => {
+    const emptyName = await request("POST", "/api/auth/sign-up/email", {
+      body: { name: "   ", email: "vacio@test.com", password: "password123" },
+    });
+    expect(emptyName.status).toBe(400);
+    expect(emptyName.body.error.code).toBe("INVALID_NAME");
+
+    const blankPassword = await request("POST", "/api/auth/sign-up/email", {
+      body: { name: "Ana", email: "blanco@test.com", password: "          " },
+    });
+    expect(blankPassword.status).toBe(400);
+    expect(blankPassword.body.error.code).toBe("INVALID_PASSWORD");
+  });
+
   test("un usuario no puede cambiarse el rol después de registrarse (403)", async () => {
     const employee = await createUser("empleado");
     const res = await request("POST", "/api/auth/update-user", { user: employee, body: { role: "agente" } });

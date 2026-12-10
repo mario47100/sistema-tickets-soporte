@@ -15,6 +15,8 @@ import { env } from "../env";
  * - Campo extra `role` en el usuario: se elige al registrarse y luego no se
  *   puede cambiar desde el cliente.
  */
+const nameSchema = z.string().trim().min(2).max(100);
+
 export const auth = betterAuth({
   baseURL: env.BETTER_AUTH_URL,
   secret: env.BETTER_AUTH_SECRET,
@@ -47,11 +49,29 @@ export const auth = betterAuth({
   },
 
   hooks: {
-    // ...y NUNCA se puede cambiar después. Sin esto, un empleado podría
-    // llamar a /update-user con { role: "agente" } y darse permisos.
     before: createAuthMiddleware(async (ctx) => {
-      if (ctx.path === "/update-user" && ctx.body && "role" in ctx.body) {
+      const body = (ctx.body ?? {}) as Record<string, unknown>;
+
+      // El rol se elige al registrarse y NUNCA se puede cambiar después. Sin esto, un
+      // empleado podría llamar a /update-user con { role: "agente" } y darse permisos.
+      if (ctx.path === "/update-user" && "role" in body) {
         throw new APIError("FORBIDDEN", { message: "No está permitido cambiar el rol" });
+      }
+
+      // Better Auth valida el formato del email y el largo de la contraseña, pero acepta
+      // un nombre vacío o una contraseña de solo espacios: lo validamos aquí.
+      const isSignUp = ctx.path === "/sign-up/email";
+      if ((isSignUp || (ctx.path === "/update-user" && "name" in body)) && !nameSchema.safeParse(body.name).success) {
+        throw new APIError("BAD_REQUEST", {
+          code: "INVALID_NAME",
+          message: "El nombre es obligatorio (entre 2 y 100 caracteres)",
+        });
+      }
+      if (isSignUp && typeof body.password === "string" && body.password.trim() === "") {
+        throw new APIError("BAD_REQUEST", {
+          code: "INVALID_PASSWORD",
+          message: "La contraseña no puede estar formada solo por espacios",
+        });
       }
     }),
   },
