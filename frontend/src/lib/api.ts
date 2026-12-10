@@ -44,6 +44,11 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   }
 
   const body = (await response.json().catch(() => ({}))) as ErrorBody;
+
+  // Respuesta 5xx sin cuerpo JSON: normalmente el backend está apagado (el proxy de Vite responde 500)
+  if (response.status >= 500 && !body.error && !body.message) {
+    throw new ApiError(response.status, "SERVER_UNAVAILABLE", "El servidor no responde. ¿Está corriendo el backend?");
+  }
   throw new ApiError(
     response.status,
     body.error?.code ?? body.code ?? "UNKNOWN_ERROR",

@@ -14,6 +14,24 @@ export const Route = createRootRouteWithContext<RouterContext>()({
       <Toaster richColors position="bottom-right" />
     </>
   ),
+  // Si una ruta falla al cargar (por ejemplo, el backend está apagado), se muestra esto
+  errorComponent: ({ error, reset }) => (
+    <div className="grid min-h-screen place-items-center p-6 text-center">
+      <div className="max-w-md space-y-3">
+        <p className="text-lg font-semibold">No se pudo cargar la página</p>
+        <p className="text-sm text-slate-600">{error instanceof Error ? error.message : "Error inesperado"}</p>
+        <button
+          className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
+          onClick={() => {
+            reset();
+            window.location.reload();
+          }}
+        >
+          Reintentar
+        </button>
+      </div>
+    </div>
+  ),
   notFoundComponent: () => (
     <div className="grid min-h-screen place-items-center p-6 text-center">
       <div>
