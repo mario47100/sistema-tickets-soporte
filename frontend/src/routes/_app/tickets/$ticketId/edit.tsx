@@ -1,22 +1,15 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { TicketForm } from "../../../../components/ticket-form";
 import { Card, ErrorAlert, Loading } from "../../../../components/ui";
 import { errorMessage } from "../../../../lib/api";
 import { canEdit } from "../../../../lib/ticket-permissions";
-import { ticketApi, ticketDetailQuery, ticketKeys, type TicketInput } from "../../../../lib/tickets";
+import { ticketApi, ticketDetailQuery, ticketIdParams, ticketKeys, type TicketInput } from "../../../../lib/tickets";
 
 /** /tickets/:ticketId/edit → editar título, descripción, categoría y prioridad. */
 export const Route = createFileRoute("/_app/tickets/$ticketId/edit")({
-  params: {
-    parse: ({ ticketId }) => {
-      const id = Number(ticketId);
-      if (!Number.isInteger(id) || id <= 0) throw notFound();
-      return { ticketId: id };
-    },
-    stringify: ({ ticketId }) => ({ ticketId: String(ticketId) }),
-  },
+  params: ticketIdParams,
   component: EditTicketPage,
 });
 

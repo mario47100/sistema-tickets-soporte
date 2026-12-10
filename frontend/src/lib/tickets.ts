@@ -1,4 +1,5 @@
 import { keepPreviousData, queryOptions } from "@tanstack/react-query";
+import { notFound } from "@tanstack/react-router";
 import { http } from "./api";
 import type { PublicUser, TicketCategory, TicketPriority, TicketStatus } from "./types";
 
@@ -60,6 +61,19 @@ export const ticketListQuery = (filters: TicketFilters) =>
   });
 
 /* ───────────────────────── Detalle ───────────────────────── */
+
+/**
+ * Convierte el :ticketId de la URL a número (o lanza "no encontrado").
+ * Lo usan las rutas /tickets/:ticketId y /tickets/:ticketId/edit.
+ */
+export const ticketIdParams = {
+  parse: ({ ticketId }: { ticketId: string }) => {
+    const id = Number(ticketId);
+    if (!Number.isInteger(id) || id <= 0 || id > 2_147_483_647) throw notFound();
+    return { ticketId: id };
+  },
+  stringify: ({ ticketId }: { ticketId: number }) => ({ ticketId: String(ticketId) }),
+};
 
 export type TicketComment = { id: number; content: string; createdAt: string; author: PublicUser };
 

@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { PriorityBadge, StatusBadge } from "../../../../components/badges";
@@ -7,7 +7,14 @@ import { Button, Card, ErrorAlert, Loading, Select, Textarea } from "../../../..
 import { ApiError, errorMessage } from "../../../../lib/api";
 import { formatDateTime, timeAgo } from "../../../../lib/format";
 import { canAssign, canComment, canEdit, nextStatusAction } from "../../../../lib/ticket-permissions";
-import { agentsQuery, ticketApi, ticketDetailQuery, ticketKeys, type TicketDetail } from "../../../../lib/tickets";
+import {
+  agentsQuery,
+  ticketApi,
+  ticketDetailQuery,
+  ticketIdParams,
+  ticketKeys,
+  type TicketDetail,
+} from "../../../../lib/tickets";
 import { LABELS, type CurrentUser, type TicketStatus } from "../../../../lib/types";
 
 /**
@@ -15,14 +22,7 @@ import { LABELS, type CurrentUser, type TicketStatus } from "../../../../lib/typ
  * `params.parse` convierte el id de la URL a número; si no es válido → 404.
  */
 export const Route = createFileRoute("/_app/tickets/$ticketId/")({
-  params: {
-    parse: ({ ticketId }) => {
-      const id = Number(ticketId);
-      if (!Number.isInteger(id) || id <= 0) throw notFound();
-      return { ticketId: id };
-    },
-    stringify: ({ ticketId }) => ({ ticketId: String(ticketId) }),
-  },
+  params: ticketIdParams,
   component: TicketDetailPage,
 });
 
