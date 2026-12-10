@@ -5,6 +5,7 @@ import { env } from "./env";
 import { auth } from "./lib/auth";
 import { sessionMiddleware } from "./middleware/auth";
 import { errorHandler, notFoundHandler } from "./middleware/error-handler";
+import { dashboardRoutes } from "./routes/dashboard";
 import { meRoutes } from "./routes/me";
 import { ticketRoutes } from "./routes/tickets";
 import { userRoutes } from "./routes/users";
@@ -40,6 +41,7 @@ app.use("/api/*", sessionMiddleware);
 app.route("/api/me", meRoutes);
 app.route("/api/users", userRoutes);
 app.route("/api/tickets", ticketRoutes);
+app.route("/api/dashboard", dashboardRoutes);
 
 app.onError(errorHandler);
 app.notFound(notFoundHandler);
