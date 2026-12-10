@@ -105,9 +105,10 @@ function DashboardPage() {
   );
 }
 
-/** Horas → texto legible: "45 min", "7.5 h", "2.3 días". null → "—". */
+/** Horas → texto legible: "< 1 min", "45 min", "7.5 h", "2.3 días". null → "—". */
 function formatHours(hours: number | null) {
   if (hours === null) return "—";
+  if (hours < 1 / 60) return "< 1 min";
   if (hours < 1) return `${Math.round(hours * 60)} min`;
   if (hours < 48) return `${hours.toFixed(1)} h`;
   return `${(hours / 24).toFixed(1)} días`;
