@@ -6,6 +6,8 @@ import { auth } from "./lib/auth";
 import { sessionMiddleware } from "./middleware/auth";
 import { errorHandler, notFoundHandler } from "./middleware/error-handler";
 import { meRoutes } from "./routes/me";
+import { ticketRoutes } from "./routes/tickets";
+import { userRoutes } from "./routes/users";
 import type { AppEnv } from "./types";
 
 /**
@@ -36,6 +38,8 @@ app.on(["GET", "POST"], "/api/auth/*", (c) => auth.handler(c.req.raw));
 app.use("/api/*", sessionMiddleware);
 
 app.route("/api/me", meRoutes);
+app.route("/api/users", userRoutes);
+app.route("/api/tickets", ticketRoutes);
 
 app.onError(errorHandler);
 app.notFound(notFoundHandler);
