@@ -6,7 +6,7 @@ import { PriorityBadge, StatusBadge } from "../../../../components/badges";
 import { Button, Card, ErrorAlert, Loading, Select, Textarea } from "../../../../components/ui";
 import { ApiError, errorMessage } from "../../../../lib/api";
 import { formatDateTime, timeAgo } from "../../../../lib/format";
-import { canAssign, canComment, nextStatusAction } from "../../../../lib/ticket-permissions";
+import { canAssign, canComment, canEdit, nextStatusAction } from "../../../../lib/ticket-permissions";
 import { agentsQuery, ticketApi, ticketDetailQuery, ticketKeys, type TicketDetail } from "../../../../lib/tickets";
 import { LABELS, type CurrentUser, type TicketStatus } from "../../../../lib/types";
 
@@ -47,14 +47,25 @@ function TicketDetailPage() {
     <div className="space-y-4">
       <BackLink />
 
-      <div>
-        <p className="text-sm text-slate-500">Ticket #{t.id}</p>
-        <h1 className="text-2xl font-semibold">{t.title}</h1>
-        <div className="mt-2 flex flex-wrap items-center gap-2">
-          <StatusBadge status={t.status} />
-          <PriorityBadge priority={t.priority} />
-          <span className="text-sm text-slate-500">· {LABELS.category[t.category]}</span>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <p className="text-sm text-slate-500">Ticket #{t.id}</p>
+          <h1 className="text-2xl font-semibold">{t.title}</h1>
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            <StatusBadge status={t.status} />
+            <PriorityBadge priority={t.priority} />
+            <span className="text-sm text-slate-500">· {LABELS.category[t.category]}</span>
+          </div>
         </div>
+        {canEdit(user, t) && (
+          <Link
+            to="/tickets/$ticketId/edit"
+            params={{ ticketId: t.id }}
+            className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+          >
+            Editar
+          </Link>
+        )}
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3">

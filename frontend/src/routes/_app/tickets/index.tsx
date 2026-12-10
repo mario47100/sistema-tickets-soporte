@@ -60,6 +60,14 @@ function TicketsPage() {
             {isAgent ? "Tickets de todos los empleados" : "Solicitudes de soporte que has creado"}
           </p>
         </div>
+        {!isAgent && (
+          <Link
+            to="/tickets/new"
+            className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
+          >
+            + Nuevo ticket
+          </Link>
+        )}
       </div>
 
       <Card className="space-y-3">
