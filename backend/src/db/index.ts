@@ -11,5 +11,3 @@ import * as schema from "./schema";
 // onnotice: silencia los avisos informativos de PostgreSQL (por ejemplo, "truncate cascades")
 export const client = postgres(env.DATABASE_URL, { max: 10, onnotice: () => {} });
 export const db = drizzle(client, { schema });
-
-export type Database = typeof db;
