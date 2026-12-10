@@ -1,0 +1,11 @@
+@import "tailwindcss";
+
+/* Fuente del sistema y fondo neutro para toda la app */
+@layer base {
+  html {
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  body {
+    @apply bg-slate-50 text-slate-900 antialiased;
+  }
+}
