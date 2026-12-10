@@ -87,7 +87,16 @@ export const agentsQuery = queryOptions({
 
 /* ───────────────────────── Mutaciones ───────────────────────── */
 
+export type TicketInput = {
+  title: string;
+  description: string;
+  category: TicketCategory;
+  priority: TicketPriority;
+};
+
 export const ticketApi = {
+  create: (input: TicketInput) => http.post<{ data: Ticket }>("/api/tickets", input),
+  update: (id: number, input: Partial<TicketInput>) => http.patch<{ data: Ticket }>(`/api/tickets/${id}`, input),
   assign: (id: number, assigneeId: string) =>
     http.patch<{ data: Ticket }>(`/api/tickets/${id}/assignee`, { assigneeId }),
   changeStatus: (id: number, status: TicketStatus) =>
