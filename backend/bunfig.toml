@@ -1,0 +1,3 @@
+[test]
+# Antes de los tests: crea/migra la base de datos de pruebas
+preload = ["./tests/setup.ts"]

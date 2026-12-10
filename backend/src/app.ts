@@ -17,7 +17,8 @@ import type { AppEnv } from "./types";
  */
 export const app = new Hono<AppEnv>();
 
-app.use("*", logger());
+// Log de cada petición (se omite en los tests para que la salida sea legible)
+if (process.env.NODE_ENV !== "test") app.use("*", logger());
 
 // CORS: solo el frontend puede llamar al API, enviando cookies (credentials)
 app.use(
