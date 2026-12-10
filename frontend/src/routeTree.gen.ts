@@ -15,6 +15,7 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as AppDashboardRouteImport } from './routes/_app/dashboard'
 import { Route as AppTicketsIndexRouteImport } from './routes/_app/tickets/index'
+import { Route as AppTicketsTicketIdIndexRouteImport } from './routes/_app/tickets/$ticketId/index'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -45,6 +46,11 @@ const AppTicketsIndexRoute = AppTicketsIndexRouteImport.update({
   path: '/tickets/',
   getParentRoute: () => AppRoute,
 } as any)
+const AppTicketsTicketIdIndexRoute = AppTicketsTicketIdIndexRouteImport.update({
+  id: '/tickets/$ticketId/',
+  path: '/tickets/$ticketId/',
+  getParentRoute: () => AppRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -52,6 +58,7 @@ export interface FileRoutesByFullPath {
   '/register': typeof RegisterRoute
   '/dashboard': typeof AppDashboardRoute
   '/tickets/': typeof AppTicketsIndexRoute
+  '/tickets/$ticketId/': typeof AppTicketsTicketIdIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -59,6 +66,7 @@ export interface FileRoutesByTo {
   '/register': typeof RegisterRoute
   '/dashboard': typeof AppDashboardRoute
   '/tickets': typeof AppTicketsIndexRoute
+  '/tickets/$ticketId': typeof AppTicketsTicketIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -68,12 +76,25 @@ export interface FileRoutesById {
   '/register': typeof RegisterRoute
   '/_app/dashboard': typeof AppDashboardRoute
   '/_app/tickets/': typeof AppTicketsIndexRoute
+  '/_app/tickets/$ticketId/': typeof AppTicketsTicketIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/login' | '/register' | '/dashboard' | '/tickets/'
+  fullPaths:
+    | '/'
+    | '/login'
+    | '/register'
+    | '/dashboard'
+    | '/tickets/'
+    | '/tickets/$ticketId/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/login' | '/register' | '/dashboard' | '/tickets'
+  to:
+    | '/'
+    | '/login'
+    | '/register'
+    | '/dashboard'
+    | '/tickets'
+    | '/tickets/$ticketId'
   id:
     | '__root__'
     | '/'
@@ -82,6 +103,7 @@ export interface FileRouteTypes {
     | '/register'
     | '/_app/dashboard'
     | '/_app/tickets/'
+    | '/_app/tickets/$ticketId/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -135,17 +157,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppTicketsIndexRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/tickets/$ticketId/': {
+      id: '/_app/tickets/$ticketId/'
+      path: '/tickets/$ticketId'
+      fullPath: '/tickets/$ticketId/'
+      preLoaderRoute: typeof AppTicketsTicketIdIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
   }
 }
 
 interface AppRouteChildren {
   AppDashboardRoute: typeof AppDashboardRoute
   AppTicketsIndexRoute: typeof AppTicketsIndexRoute
+  AppTicketsTicketIdIndexRoute: typeof AppTicketsTicketIdIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
   AppDashboardRoute: AppDashboardRoute,
   AppTicketsIndexRoute: AppTicketsIndexRoute,
+  AppTicketsTicketIdIndexRoute: AppTicketsTicketIdIndexRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)

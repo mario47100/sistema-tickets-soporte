@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
 import { PriorityBadge, StatusBadge } from "../../../components/badges";
 import { Button, Card, ErrorAlert, Input, Loading, Select } from "../../../components/ui";
@@ -133,9 +133,22 @@ function TicketsPage() {
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {tickets.data.data.map((ticket) => (
-                    <tr key={ticket.id} className="hover:bg-slate-50">
+                    <tr
+                      key={ticket.id}
+                      className="cursor-pointer hover:bg-slate-50"
+                      onClick={() => navigate({ to: "/tickets/$ticketId", params: { ticketId: ticket.id } })}
+                    >
                       <td className="px-4 py-3 text-slate-500">{ticket.id}</td>
-                      <td className="max-w-xs truncate px-4 py-3 font-medium">{ticket.title}</td>
+                      <td className="max-w-xs truncate px-4 py-3 font-medium">
+                        <Link
+                          to="/tickets/$ticketId"
+                          params={{ ticketId: ticket.id }}
+                          className="hover:text-indigo-600"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          {ticket.title}
+                        </Link>
+                      </td>
                       <td className="px-4 py-3">{LABELS.category[ticket.category]}</td>
                       <td className="px-4 py-3">
                         <PriorityBadge priority={ticket.priority} />
