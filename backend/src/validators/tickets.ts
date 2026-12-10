@@ -23,8 +23,11 @@ const category = z.enum(TICKET_CATEGORIES, { error: "Categoría inválida" });
 const priority = z.enum(TICKET_PRIORITIES, { error: "Prioridad inválida" });
 const status = z.enum(TICKET_STATUSES, { error: "Estado inválido" });
 
+// Máximo de la columna integer de PostgreSQL: un id mayor provocaría un error 500 en la base
+const MAX_INT = 2_147_483_647;
+
 export const ticketIdParam = z.object({
-  id: z.coerce.number({ error: "Id inválido" }).int().positive("Id inválido"),
+  id: z.coerce.number({ error: "Id inválido" }).int("Id inválido").positive("Id inválido").max(MAX_INT, "Id inválido"),
 });
 
 export const createTicketSchema = z.object({ title, description, category, priority });

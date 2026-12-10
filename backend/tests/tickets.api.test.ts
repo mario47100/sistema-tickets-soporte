@@ -114,6 +114,15 @@ describe("PATCH /api/tickets/:id/status (cambiar estado)", () => {
   });
 });
 
+describe("parámetros inválidos", () => {
+  test("un id que no es un entero válido responde 400 (nunca 500)", async () => {
+    const agent = await createUser("agente");
+    for (const id of ["abc", "1.5", "-3", "99999999999"]) {
+      expect((await request("GET", `/api/tickets/${id}`, { user: agent })).status).toBe(400);
+    }
+  });
+});
+
 describe("visibilidad", () => {
   test("un empleado no ve tickets de otro (404) ni los recibe en su listado", async () => {
     const owner = await createUser("empleado", "dueno");
