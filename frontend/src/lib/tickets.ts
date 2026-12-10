@@ -104,3 +104,24 @@ export const ticketApi = {
   addComment: (id: number, content: string) =>
     http.post<{ data: TicketComment }>(`/api/tickets/${id}/comments`, { content }),
 };
+
+/* ───────────────────────── Dashboard ───────────────────────── */
+
+type TicketSummary = Pick<Ticket, "id" | "title" | "priority" | "category" | "createdAt"> & {
+  creator: Pick<PublicUser, "id" | "name">;
+};
+
+export type DashboardMetrics = {
+  totalTickets: number;
+  ticketsByStatus: Record<TicketStatus, number>;
+  ticketsByPriority: Record<TicketPriority, number>;
+  averageResolution: { hours: number | null; basedOnTickets: number };
+  unassignedOver48h: { thresholdHours: number; count: number; tickets: TicketSummary[] };
+  recentTickets: (TicketSummary & { status: TicketStatus; assignee: Pick<PublicUser, "id" | "name"> | null })[];
+};
+
+export const dashboardQuery = queryOptions({
+  queryKey: ["dashboard"],
+  queryFn: async () => (await http.get<{ data: DashboardMetrics }>("/api/dashboard")).data,
+  refetchInterval: 60_000, // se actualiza solo cada minuto
+});
