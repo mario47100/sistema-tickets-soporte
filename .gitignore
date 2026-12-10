@@ -10,9 +10,6 @@ node_modules/
 dist/
 build/
 
-# Generados por TanStack Router
-**/routeTree.gen.ts
-
 # Logs y sistema
 *.log
 .DS_Store
@@ -22,3 +19,6 @@ Thumbs.db
 .vscode/*
 !.vscode/extensions.json
 .idea/
+
+# Temporales de TanStack Router
+.tanstack/
